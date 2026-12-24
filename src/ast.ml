@@ -62,25 +62,24 @@ let rec define name value (env : 'a env) : 'a env =
   match env with
     | [] -> failwith "no scope"
     | scope :: rest -> (StringMap.add name value scope) :: rest
+;;
 
-
-and lookup_opt name (env : 'a env) = 
+let rec lookup_opt name (env : 'a env) = 
   match env with
     | [] -> None
     | scope :: rest ->
             (match (StringMap.find_opt name scope) with
             | Some v -> Some v
             | None -> lookup_opt name rest)
+;;
 
-
-and lookup name env ~if_none = 
+let rec lookup name env ~if_none = 
     match (lookup_opt name env) with
-    (* | None -> failwith (Printf.sprintf "Unknown name %s" name) *)
-    | None -> if_none ()
     | Some v -> v
+    | None -> if_none ()
+;;
 
-
-and string_of_value_list l =
+let rec string_of_value_list l =
         let f acc item =
           let sep = match acc with
             | "" -> ""
