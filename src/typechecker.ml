@@ -1,23 +1,6 @@
 open Ast
-module StringMap = Map.Make(String)
 
 let fail_tc message = failwith ("Typechecker: " ^ message)
-
-let empty_type_env: type_env = [StringMap.empty]
-
-let define_type name (t : type') = function
-    | [] -> failwith "no scope"
-    | scope :: rest -> (StringMap.add name t scope) :: rest
-;;
-
-let rec lookup_type_opt name = function
-    | [] -> None
-    | scope :: rest ->
-            begin match (StringMap.find_opt name scope) with
-            | Some v -> Some v
-            | None -> lookup_type_opt name rest
-            end
-;;
 
 let rec type_of_value = function
     | Int _     -> IntT
@@ -127,7 +110,7 @@ let tc_cons first_type rest_type =
 let rec run_tc t_env = function
     | Value v -> type_of_value v
     | Var name ->
-        begin match lookup_type_opt name t_env with
+        begin match lookup_opt name t_env with
         | Some ty -> ty
         | None -> fail_tc ("unbound variable " ^ name)
         end
@@ -140,12 +123,12 @@ let rec run_tc t_env = function
         tc_cons first_type rest_type
     | Let (name, value_expr, body_expr) ->
         let value_type = run_tc t_env value_expr in
-        let t_env' = define_type name value_type t_env in
+        let t_env' = define name value_type t_env in
         run_tc t_env' body_expr
     | LetRec (name, value_expr, body_expr) ->
         let t_env_ref = ref t_env in
         let value_type = run_tc !t_env_ref value_expr in
-        t_env_ref := define_type name value_type !t_env_ref;
+        t_env_ref := define name value_type !t_env_ref;
         run_tc !t_env_ref body_expr
     | Func _ ->  ClosureT (* For now skip function typechecking *)
     | Apply (func_expr, _) -> 
