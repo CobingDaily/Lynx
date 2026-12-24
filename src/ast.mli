@@ -1,3 +1,5 @@
+type 'a env
+
 type unop =
   | UnaryMinus
 ;;
@@ -14,32 +16,12 @@ type binop =
   | LessEqual
 ;;
 
-type type' =
-  | IntT
-  | FloatT
-  | BoolT
-  | CharT
-  | StringT
-  | ClosureT
-  | ListT of type' option
-;;
-
-type 'a env
-
-type value =
-  | Int of int
-  | Float of float
-  | Bool of bool
-  | Char of char
-  | String of string
-  | Closure of string * expr * value env ref (* (param, body, mutable env)
-                                          Mutable env for tying the
-                                          recursive knot in letrec. *)
-  | List of value list
-
-
-and expr =
-  | Value of value
+type expr =
+  | IntLit of int
+  | FloatLit of float
+  | BoolLit of bool
+  | CharLit of char
+  | StringLit of string
   | BinOp of binop * expr * expr     (* op, left, right *)
   | UnOp of unop * expr              (* op, expr *)
   | Var of string                    (* variable name *)
@@ -52,6 +34,26 @@ and expr =
   | Cons of expr * expr              (* first_expr, rest_expr *)
   | First of expr                    (* list_expr *)
   | Rest of expr                     (* list_expr *)
+;;
+
+type value =
+  | Int of int
+  | Float of float
+  | Bool of bool
+  | Char of char
+  | String of string
+  | List of value list
+  | Closure of string * expr * value env ref (* param, body, mutable env *)
+;; 
+
+type type' =
+  | IntT
+  | FloatT
+  | BoolT
+  | CharT
+  | StringT
+  | ClosureT
+  | ListT of type' option
 ;;
 
 val string_of_expr : expr -> string

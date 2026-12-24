@@ -89,11 +89,11 @@ app_expr:
         { Apply (func, arg) }
 
 atom_expr:
-    | n = INT       { Value (Int n) }
-    | n = FLOAT     { Value (Float n) }
-    | b = BOOL      { Value (Bool b) }
-    | c = CHAR      { Value (Char c) }
-    | s = STRING    { Value (String s) }
+    | n = INT       { IntLit n }
+    | n = FLOAT     { FloatLit n }
+    | b = BOOL      { BoolLit b }
+    | c = CHAR      { CharLit c }
+    | s = STRING    { StringLit s }
     | x = IDENT     { Var x }
     | LPAREN; content = expr; RPAREN { content }
     | LBRACKET; items = expr_list; RBRACKET { ListExpr items }

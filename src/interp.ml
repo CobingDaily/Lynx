@@ -65,7 +65,11 @@ let rec do_apply = function
 
 
 and eval env = function
-  | Value value -> value
+  | IntLit n -> Int n
+  | FloatLit x -> Float x
+  | BoolLit b -> Bool b
+  | CharLit c -> Char c
+  | StringLit s -> String s
   | Var name -> lookup name env
                  ~if_none:(fun () -> failwith (Printf.sprintf "Unknown name %s" name))
   | ListExpr expr_list ->

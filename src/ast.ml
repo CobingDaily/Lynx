@@ -1,3 +1,7 @@
+module StringMap = Map.Make(String)
+
+type 'a env = 'a StringMap.t list
+
 type unop =
   | UnaryMinus
 ;;
@@ -14,34 +18,12 @@ type binop =
   | LessEqual
 ;;
 
-type type' =
-  | IntT
-  | FloatT
-  | BoolT
-  | CharT
-  | StringT
-  | ClosureT
-  | ListT of type' option
-;;
-
-
-module StringMap = Map.Make(String)
-
-type 'a env = 'a StringMap.t list
-
-and value =
-  | Int of int
-  | Float of float
-  | Bool of bool
-  | Char of char
-  | String of string
-  | Closure of string * expr * value env ref (* (param, body, mutable env)
-                                          Mutable env for tying the
-                                          recursive knot in letrec. *)
-  | List of value list
-
-and expr =
-  | Value of value
+type expr =
+  | IntLit of int
+  | FloatLit of float
+  | BoolLit of bool
+  | CharLit of char
+  | StringLit of string
   | BinOp of binop * expr * expr     (* op, left, right *)
   | UnOp of unop * expr              (* op, expr *)
   | Var of string                    (* variable name *)
@@ -56,9 +38,29 @@ and expr =
   | Rest of expr                     (* list_expr *)
 ;;
 
+type value =
+  | Int of int
+  | Float of float
+  | Bool of bool
+  | Char of char
+  | String of string
+  | List of value list
+  | Closure of string * expr * value env ref (* param, body, mutable env *)
+;; 
+
+type type' =
+  | IntT
+  | FloatT
+  | BoolT
+  | CharT
+  | StringT
+  | ClosureT
+  | ListT of type' option
+;;
+
 let fresh_env : 'a env = [StringMap.empty]
 
-let rec define name value (env : 'a env) : 'a env =
+let define name value (env : 'a env) : 'a env =
   match env with
     | [] -> failwith "no scope"
     | scope :: rest -> (StringMap.add name value scope) :: rest
@@ -73,7 +75,7 @@ let rec lookup_opt name (env : 'a env) =
             | None -> lookup_opt name rest)
 ;;
 
-let rec lookup name env ~if_none = 
+let lookup name env ~if_none = 
     match (lookup_opt name env) with
     | Some v -> v
     | None -> if_none ()
@@ -103,7 +105,12 @@ and string_of_value = function
 
 
 and string_of_expr = function
-    | Value v -> string_of_value v
+    | IntLit n -> string_of_int n
+    | FloatLit x -> string_of_float x
+    | BoolLit false -> "false"
+    | BoolLit true -> "true"
+    | CharLit c -> Printf.sprintf "%C" c
+    | StringLit s -> Printf.sprintf "%S" s
     | Var name -> name
     | ListExpr le ->
         begin match le with

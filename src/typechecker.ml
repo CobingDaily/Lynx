@@ -2,20 +2,6 @@ open Ast
 
 let fail_tc message = failwith ("Typechecker: " ^ message)
 
-let rec type_of_value = function
-    | Int _     -> IntT
-    | Float _   -> FloatT
-    | Bool _    -> BoolT
-    | Char _    -> CharT
-    | String _  -> StringT
-    | Closure _ -> ClosureT
-    | List l    -> 
-        begin match l with
-        | []      -> ListT None
-        | hd :: _ -> ListT (Some (type_of_value hd))
-        end
-;;
-
 let tc_equals = function
     | IntT, IntT       -> BoolT
     | FloatT, FloatT   -> BoolT
@@ -108,7 +94,11 @@ let tc_cons first_type rest_type =
 ;;
 
 let rec run_tc t_env = function
-    | Value v -> type_of_value v
+    | IntLit _     -> IntT
+    | FloatLit _   -> FloatT
+    | BoolLit _    -> BoolT
+    | CharLit _    -> CharT
+    | StringLit _  -> StringT
     | Var name -> lookup name t_env
                   ~if_none:(fun () -> fail_tc ("unbound variable " ^ name))
     | ListExpr expr_list ->
