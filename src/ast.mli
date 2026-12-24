@@ -24,11 +24,7 @@ type type' =
   | ListT of type' option
 ;;
 
-
 type 'a env
-type type_env = type' env
-type val_env = value env
-
 
 and value =
   | Int of int
@@ -36,7 +32,7 @@ and value =
   | Bool of bool
   | Char of char
   | String of string
-  | Closure of string * expr * val_env ref (* (param, body, mutable env)
+  | Closure of string * expr * value env ref (* (param, body, mutable env)
                                           Mutable env for tying the
                                           recursive knot in letrec. *)
   | List of value list
@@ -65,5 +61,4 @@ val define : string -> 'a -> 'a env -> 'a env
 val lookup_opt : string -> 'a env -> 'a option
 val lookup : string -> 'a env -> 'a
 
-val fresh_type_env : type_env
-val fresh_val_env : val_env
+val fresh_env : 'a env

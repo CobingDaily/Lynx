@@ -136,11 +136,9 @@ and eval env = function
 ;;
 
 let interpret expr =
-
   let open Typechecker in
-  let _type = run_tc fresh_type_env expr in
-
-  let value = eval fresh_val_env expr in
+  let _ = run_tc (fresh_env : type' env) expr in
+  let value = eval (fresh_env : value env) expr in
   string_of_value value
 ;;
 

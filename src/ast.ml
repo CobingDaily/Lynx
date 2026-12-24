@@ -1,7 +1,3 @@
-module StringMap = Map.Make(String)
-
-type 'a env = 'a StringMap.t list
-
 type unop =
   | UnaryMinus
 ;;
@@ -28,8 +24,10 @@ type type' =
   | ListT of type' option
 ;;
 
-type type_env = type' env
-type val_env = value env
+
+module StringMap = Map.Make(String)
+
+type 'a env = 'a StringMap.t list
 
 and value =
   | Int of int
@@ -37,7 +35,7 @@ and value =
   | Bool of bool
   | Char of char
   | String of string
-  | Closure of string * expr * val_env ref (* (param, body, mutable env)
+  | Closure of string * expr * value env ref (* (param, body, mutable env)
                                           Mutable env for tying the
                                           recursive knot in letrec. *)
   | List of value list
@@ -58,8 +56,7 @@ and expr =
   | Rest of expr                     (* list_expr *)
 ;;
 
-let fresh_val_env : val_env = [StringMap.empty]
-let fresh_type_env : type_env = [StringMap.empty]
+let fresh_env : 'a env = [StringMap.empty]
 
 let rec define name value = function
     | [] -> failwith "no scope"
