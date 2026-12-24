@@ -67,6 +67,7 @@ let rec do_apply = function
 and eval env = function
   | Value value -> value
   | Var name -> lookup name env
+                 ~if_none:(fun _ -> failwith (Printf.sprintf "Unknown name %s" name))
   | ListExpr expr_list ->
       List (List.map (eval env) expr_list)
   | Cons (first_expr, rest_expr) ->

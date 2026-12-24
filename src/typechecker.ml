@@ -109,11 +109,8 @@ let tc_cons first_type rest_type =
 
 let rec run_tc t_env = function
     | Value v -> type_of_value v
-    | Var name ->
-        begin match lookup_opt name t_env with
-        | Some ty -> ty
-        | None -> fail_tc ("unbound variable " ^ name)
-        end
+    | Var name -> lookup name t_env
+                  ~if_none:(fun _ -> fail_tc ("unbound variable " ^ name))
     | ListExpr expr_list ->
         let type_list = List.map (run_tc t_env) expr_list in
         tc_list_expr type_list

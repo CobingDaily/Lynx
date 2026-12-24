@@ -26,7 +26,7 @@ type type' =
 
 type 'a env
 
-and value =
+type value =
   | Int of int
   | Float of float
   | Bool of bool
@@ -58,7 +58,6 @@ val string_of_expr : expr -> string
 val string_of_value : value -> string
 
 val define : string -> 'a -> 'a env -> 'a env
-val lookup_opt : string -> 'a env -> 'a option
-val lookup : string -> 'a env -> 'a
+val lookup : string -> 'a env -> if_none:(unit -> 'a) -> 'a
 
 val fresh_env : 'a env

@@ -58,12 +58,14 @@ and expr =
 
 let fresh_env : 'a env = [StringMap.empty]
 
-let rec define name value = function
+let rec define name value (env : 'a env) : 'a env =
+  match env with
     | [] -> failwith "no scope"
     | scope :: rest -> (StringMap.add name value scope) :: rest
 
 
-and lookup_opt name = function
+and lookup_opt name (env : 'a env) = 
+  match env with
     | [] -> None
     | scope :: rest ->
             (match (StringMap.find_opt name scope) with
@@ -71,9 +73,10 @@ and lookup_opt name = function
             | None -> lookup_opt name rest)
 
 
-and lookup name env = 
+and lookup name env ~if_none = 
     match (lookup_opt name env) with
-    | None -> failwith (Printf.sprintf "Unknown name %s" name)
+    (* | None -> failwith (Printf.sprintf "Unknown name %s" name) *)
+    | None -> if_none ()
     | Some v -> v
 
 
