@@ -19,14 +19,14 @@ type binop =
 ;;
 
 (* Written (syntactic) type, different from Types.ty *)
-type ty =
+type wty =
   | NameWT of string
-  | ListWT of ty
-  | FuncWT of ty * ty
+  | ListWT of wty
+  | FuncWT of wty * wty
 ;;
 
 type expr =
-  | Anno of expr * ty
+  | Anno of expr * wty
   | IntLit of int
   | FloatLit of float
   | BoolLit of bool
@@ -111,23 +111,23 @@ and string_of_value = function
             Printf.sprintf "%s -> %s" param_name s
     | List l -> string_of_value_list l
 
-and string_of_ty = function
+and string_of_wty = function
   | NameWT s -> s
   | ListWT t -> 
       "List " ^
       begin match t with
-      | NameWT _ -> string_of_ty t
-      | _ -> "(" ^ string_of_ty t ^ ")"
+      | NameWT _ -> string_of_wty t
+      | _ -> "(" ^ string_of_wty t ^ ")"
       end
   | FuncWT (dom, cod) ->
       begin match dom with
-      | FuncWT _ -> "(" ^ string_of_ty dom ^ ")"
-      | _ -> string_of_ty dom
-      end ^ " -> " ^ string_of_ty cod
+      | FuncWT _ -> "(" ^ string_of_wty dom ^ ")"
+      | _ -> string_of_wty dom
+      end ^ " -> " ^ string_of_wty cod
 
 
 and string_of_expr = function
-    | Anno (e, t) -> Printf.sprintf "(%s : %s)" (string_of_expr e) (string_of_ty t)
+    | Anno (e, t) -> Printf.sprintf "(%s : %s)" (string_of_expr e) (string_of_wty t)
     | IntLit n -> string_of_int n
     | FloatLit x -> string_of_float x
     | BoolLit false -> "false"

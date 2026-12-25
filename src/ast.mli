@@ -17,14 +17,14 @@ type binop =
 ;;
 
 (* Written (syntactic) type, different from Types.ty *)
-type ty =
+type wty =
   | NameWT of string
-  | ListWT of ty
-  | FuncWT of ty * ty
+  | ListWT of wty
+  | FuncWT of wty * wty
 ;;
 
 type expr =
-  | Anno of expr * ty
+  | Anno of expr * wty
   | IntLit of int
   | FloatLit of float
   | BoolLit of bool
