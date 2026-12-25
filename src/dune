@@ -4,4 +4,4 @@
 (ocamllex lexer)
 
 (executables
- (names repl main))
+ (names repl main tests))

@@ -18,7 +18,15 @@ type binop =
   | LessEqual
 ;;
 
+(* Written (syntactic) type, different from Types.ty *)
+type ty =
+  | NameWT of string
+  | ListWT of ty
+  | FuncWT of ty * ty
+;;
+
 type expr =
+  | Anno of expr * ty
   | IntLit of int
   | FloatLit of float
   | BoolLit of bool
@@ -103,8 +111,23 @@ and string_of_value = function
             Printf.sprintf "%s -> %s" param_name s
     | List l -> string_of_value_list l
 
+and string_of_ty = function
+  | NameWT s -> s
+  | ListWT t -> 
+      "List " ^
+      begin match t with
+      | NameWT _ -> string_of_ty t
+      | _ -> "(" ^ string_of_ty t ^ ")"
+      end
+  | FuncWT (dom, cod) ->
+      begin match dom with
+      | FuncWT _ -> "(" ^ string_of_ty dom ^ ")"
+      | _ -> string_of_ty dom
+      end ^ " -> " ^ string_of_ty cod
+
 
 and string_of_expr = function
+    | Anno (e, t) -> Printf.sprintf "(%s : %s)" (string_of_expr e) (string_of_ty t)
     | IntLit n -> string_of_int n
     | FloatLit x -> string_of_float x
     | BoolLit false -> "false"
