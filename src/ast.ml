@@ -89,18 +89,7 @@ let lookup name env ~if_none =
     | None -> if_none ()
 ;;
 
-let rec string_of_value_list l =
-        let f acc item =
-          let sep = match acc with
-            | "" -> ""
-            | _  -> ", "
-          in
-          acc ^ sep ^ (string_of_value item)
-        in
-        let s = List.fold_left f "" l in
-        "[" ^ s ^ "]"
-
-and string_of_value = function
+let rec string_of_value = function
     | Int n -> Printf.sprintf "%i" n
     | Float n -> Printf.sprintf "%f" n
     | Bool b -> if b then "true" else "false"
@@ -109,7 +98,7 @@ and string_of_value = function
     | Closure (param_name, body, _) ->
             let s = string_of_expr body in
             Printf.sprintf "%s -> %s" param_name s
-    | List l -> string_of_value_list l
+    | List l -> "[" ^ String.concat ", " (List.map string_of_value l) ^ "]"
 
 and string_of_wty = function
   | NameWT s -> s
@@ -135,12 +124,7 @@ and string_of_expr = function
     | CharLit c -> Printf.sprintf "%C" c
     | StringLit s -> Printf.sprintf "%S" s
     | Var name -> name
-    | ListExpr le ->
-        begin match le with
-        | [] -> ""
-        | hd :: tl -> (string_of_expr hd) ^ ", " ^ (string_of_expr (ListExpr tl))
-        end
-
+    | ListExpr le -> "[" ^ String.concat ", " (List.map string_of_expr le) ^ "]"
     | UnOp (op, expr) ->
             let s = string_of_expr expr in
             (match op with
