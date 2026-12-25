@@ -18,7 +18,15 @@ type binop =
   | LessEqual
 ;;
 
+(* Written (syntactic) type, different from Types.ty *)
+type ty =
+  | NameWT of string
+  | ListWT of ty
+  | FuncWT of ty * ty
+;;
+
 type expr =
+  | Anno of expr * ty
   | IntLit of int
   | FloatLit of float
   | BoolLit of bool
@@ -105,6 +113,7 @@ and string_of_value = function
 
 
 and string_of_expr = function
+    | Anno (e, _) -> string_of_expr e
     | IntLit n -> string_of_int n
     | FloatLit x -> string_of_float x
     | BoolLit false -> "false"

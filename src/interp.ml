@@ -65,6 +65,7 @@ let rec do_apply = function
 
 
 and eval env = function
+  | Anno (e, _) -> eval env e
   | IntLit n -> Int n
   | FloatLit x -> Float x
   | BoolLit b -> Bool b

@@ -94,6 +94,7 @@ let tc_cons first_type rest_type =
 ;;
 
 let rec run_tc t_env = function
+    | Anno (e, _) -> run_tc t_env e
     | IntLit _     -> IntT
     | FloatLit _   -> FloatT
     | BoolLit _    -> BoolT

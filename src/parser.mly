@@ -17,10 +17,26 @@
 %token RARROW PIPE COMPOSE
 %token LET REC EQUALS IN
 %token IF THEN ELSE
+%token COLON
 %token EOF
 
 %start <Ast.expr> main
 %%
+type_expr:
+    | t = type_expr_list { t }
+    | left = type_expr_list; RARROW; right = type_expr
+        { FuncWT (left, right) }
+
+type_expr_list:
+    | t = type_expr_atom { t }
+    | name = IDENT; elem = type_expr_atom
+        { if name = "List" then ListWT elem
+          else failwith (Printf.sprintf "unknown type constructor %s" name) }
+
+type_expr_atom:
+ | name = IDENT { NameWT name }
+ | LPAREN; content = type_expr; RPAREN { content }
+
 main:
     | e = expr; EOF { e }
 
@@ -30,8 +46,12 @@ expr:
         { Func (p, right) }
     | LET; name = IDENT; EQUALS; value = expr; IN; body = expr
         { Let (name, value, body) }
+    | LET; name = IDENT; COLON ; t = type_expr; EQUALS; value = expr; IN; body = expr
+        { Let (name, Anno (value, t), body) }
     | LET; REC; name = IDENT; EQUALS; value = expr; IN; body = expr
         { LetRec (name, value, body) }
+    | LET; REC; name = IDENT; COLON ; t = type_expr; EQUALS; value = expr; IN; body = expr
+        { LetRec (name, Anno (value, t), body) }
     | IF; cond = expr; THEN; then_expr = expr; ELSE; other_expr = expr
         { IfElse (cond, then_expr, other_expr) }
 
@@ -96,6 +116,7 @@ atom_expr:
     | s = STRING    { StringLit s }
     | x = IDENT     { Var x }
     | LPAREN; content = expr; RPAREN { content }
+    | LPAREN; content = expr; COLON; t = type_expr; RPAREN { Anno (content, t) }
     | LBRACKET; items = expr_list; RBRACKET { ListExpr items }
 
 expr_list:
