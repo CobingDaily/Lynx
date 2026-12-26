@@ -15,6 +15,13 @@ let rec synth (ctx : ty env) = function
       let t = ty_of_wty wt in
       check ctx e t;
       t
+  | IntLit _ -> IntT
+  | FloatLit _ -> FloatT
+  | BoolLit _ -> BoolT
+  | CharLit _ -> CharT
+  | StringLit _ -> StringT
+  | Var x -> lookup x ctx
+              ~if_none:(fun () -> failwith ("unbound variable " ^ x))
   | Apply (f, arg) ->
       begin match synth ctx f with
       | FuncT (a, b) -> 
@@ -43,6 +50,10 @@ and check (ctx : ty env) (e : expr) (a : ty) = match e, a with
   | Func (_, _), _ ->
       failwith (string_of_expr e ^ " is a function" ^ ",
                 but type " ^ string_of_ty a ^ "is expected" )
+  | IfElse (e_cond, e_then, e_else), _ ->
+      check ctx e_cond BoolT;
+      check ctx e_then a;
+      check ctx e_else a;
   | _ (* switch<== *) -> 
       let b = synth ctx e in
       if b = a then ()
