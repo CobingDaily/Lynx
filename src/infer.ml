@@ -3,7 +3,10 @@ open Types
 open Printf
 
 let rec synth (ctx : ty env) = function
-  | Anno (e, wty) -> failwith "Anno"
+  | Anno (e, wt) ->
+      let t = ty_of_wty wt in
+      check ctx e t;
+      t
   | Let (name, value, body) ->
       let a1 = synth ctx value in
       let ctx = define name a1 ctx in
@@ -11,7 +14,9 @@ let rec synth (ctx : ty env) = function
   | _ -> failwith "todo"
 
 and check (ctx : ty env) (e : expr) (a : ty) = match e with
-  | Anno (e, wty) -> failwith "Anno"
+  | Anno (e, wt) ->
+      let t = ty_of_wty wt in
+      check ctx e t;
   | Let (name, value, body) ->
       let a1 = synth ctx value in
       let ctx = define name a1 ctx in
