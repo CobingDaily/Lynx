@@ -15,21 +15,35 @@ let rec synth (ctx : ty env) = function
       let t = ty_of_wty wt in
       check ctx e t;
       t
+  | Apply (f, arg) ->
+      begin match synth ctx f with
+      | FuncT (a, b) -> 
+          check ctx arg a;
+          b
+      | t -> failwith (string_of_expr f ^ " is applied to an argument" ^
+                       ", but it is not a function: its type is " ^ string_of_ty t)
+      end
   | Let (name, value, body) ->
       let a1 = synth ctx value in
       let ctx = define name a1 ctx in
       synth ctx body
   | _ -> failwith "todo"
 
-and check (ctx : ty env) (e : expr) (a : ty) = match e with
-  | Anno (e, wt) ->
+and check (ctx : ty env) (e : expr) (a : ty) = match e, a with
+  | Anno (e, wt), _ ->
       let t = ty_of_wty wt in
       check ctx e t;
-  | Let (name, value, body) ->
+  | Let (name, value, body), _ ->
       let a1 = synth ctx value in
       let ctx = define name a1 ctx in
       check ctx body a;
-  | e (* switch<== *) -> 
+  | Func (x, body), FuncT (a1, b1) ->
+      let ctx = define x a1 ctx in
+      check ctx body b1;
+  | Func (_, _), _ ->
+      failwith (string_of_expr e ^ " is a function" ^ ",
+                but type " ^ string_of_ty a ^ "is expected" )
+  | _ (* switch<== *) -> 
       let b = synth ctx e in
       if b = a then ()
       else failwith 
