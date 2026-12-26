@@ -2,6 +2,14 @@ open Ast
 open Types
 open Printf
 
+(** The mutually recursive functions of bidirectional typing
+    val synth : ty env -> expr -> ty
+    val check : ty env -> expr -> ty -> unit
+
+    Jana Dunfield and Neel Krishnaswami. 2021. Bidirectional Typing. ACM Comput. Surv. 54, 5, Article 98 (June 2022), 38 pages.
+    https://doi.org/10.1145/3450952
+ *)
+
 let rec synth (ctx : ty env) = function
   | Anno (e, wt) ->
       let t = ty_of_wty wt in
