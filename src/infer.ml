@@ -33,6 +33,11 @@ let rec synth (ctx : ty env) = function
       let t = synth ctx value in
       let ctx = define name t ctx in
       synth ctx body
+  | IfElse (e_cond, e_then, e_else) ->
+      check ctx e_cond BoolT;
+      let a = synth ctx e_then in
+      check ctx e_else a;
+      a
   | ListExpr es ->
       begin match es with
       | hd :: tl ->
