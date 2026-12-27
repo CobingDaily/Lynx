@@ -121,6 +121,15 @@ let rec synth (ctx : ty env) = function
       let t = synth ctx value in
       let ctx = define name t ctx in
       synth ctx body
+  | LetRec (name, value, body) ->
+      begin match value with
+      | Anno (e, wty) ->
+          let t = ty_of_wty wty in
+          let ctx = define name t ctx in
+          check ctx e t;
+          synth ctx body
+      | _ -> failwith ("let rec " ^ name ^ " needs an annotation")
+      end
   | IfElse (e_cond, e_then, e_else) ->
       check ctx e_cond BoolT;
       let a = synth ctx e_then in
@@ -150,18 +159,26 @@ let rec synth (ctx : ty env) = function
       | other -> failwith ("`rest` is applied to " ^ string_of_expr xs ^
                        ", but it has type " ^ string_of_ty other)
       end
-  | e -> failwith ("TODO: expr = " ^ string_of_expr e)
 
 and check (ctx : ty env) (e : expr) (a : ty) = match e, a with
   | Let (name, value, body), _ ->
       let a1 = synth ctx value in
       let ctx = define name a1 ctx in
       check ctx body a;
+  | LetRec (name, value, body), _ ->
+      begin match value with
+      | Anno (e, wty) ->
+          let t = ty_of_wty wty in
+          let ctx = define name t ctx in
+          check ctx e t;
+          check ctx body a;
+      | _ -> failwith ("let rec " ^ name ^ " needs an annotation")
+      end
   | Func (x, body), FuncT (a1, b1) ->
       let ctx = define x a1 ctx in
       check ctx body b1;
   | Func (_, _), _ ->
-      failwith (string_of_expr e ^ " is a function,\
+      failwith (string_of_expr e ^ " is a function,\ 
                 but type " ^ string_of_ty a ^ " is expected" )
   | IfElse (e_cond, e_then, e_else), _ ->
       check ctx e_cond BoolT;
@@ -175,13 +192,13 @@ and check (ctx : ty env) (e : expr) (a : ty) = match e, a with
           check ctx (ListExpr tl) a;
       end
   | ListExpr _, _ ->
-      failwith (string_of_expr e ^ " is a list,\
+      failwith (string_of_expr e ^ " is a list,\ 
                 but type " ^ string_of_ty a ^ " is expected" )
   | Cons (hd_e, tl_e), (ListT a1) ->
       check ctx hd_e a1;
       check ctx tl_e a;
   | Cons _, _ ->
-      failwith (string_of_expr e ^ " is a list,\
+      failwith (string_of_expr e ^ " is a list,\ 
                 but type " ^ string_of_ty a ^ " is expected" )
   | _ (* switch<== *) -> 
       let b = synth ctx e in
