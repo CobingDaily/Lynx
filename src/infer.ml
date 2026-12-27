@@ -57,7 +57,7 @@ let rec synth (ctx : ty env) = function
       | other -> failwith ("`rest` is applied to " ^ string_of_expr xs ^
                        " but it has type " ^ string_of_ty other)
       end
-  | _ -> failwith "todo"
+  | e -> failwith ("TODO: expr =" ^ string_of_expr e)
 
 and check (ctx : ty env) (e : expr) (a : ty) = match e, a with
   | Let (name, value, body), _ ->
@@ -96,3 +96,9 @@ and check (ctx : ty env) (e : expr) (a : ty) = match e, a with
       else failwith 
         ("type mismatch: '" ^ string_of_expr e ^ "' has type " ^ string_of_ty b ^
          ", but type " ^ string_of_ty a ^ " is expected")
+;;
+
+(** The main typecheck function
+   val typecheck : expr -> ty 
+ *)
+let typecheck = synth fresh_env
