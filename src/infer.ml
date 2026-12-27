@@ -1,13 +1,12 @@
 open Ast
 open Types
 
-type expr_ty = expr * ty
-let get_e ((e, _) : expr_ty) = e
-let get_ty ((_, t) : expr_ty) = t
-let pp_et (e, t) = Printf.sprintf "(%s : %s)" (string_of_expr e) (string_of_ty t)
+let get_e (e, _ : expr * ty) = e
+let get_ty (_, t : expr * ty) = t
+let pp_expr_ty (e, t) = Printf.sprintf "(%s : %s)" (string_of_expr e) (string_of_ty t)
 
 let fail_incompatible_for l r s =
-  failwith (pp_et l ^ " and " ^ pp_et r ^ " are incompatible for " ^ s)
+  failwith (pp_expr_ty l ^ " and " ^ pp_expr_ty r ^ " are incompatible for " ^ s)
 ;;
 
 let tc_addition l r = match (get_ty l, get_ty r) with
@@ -37,7 +36,7 @@ let tc_division l r = match (get_ty l, get_ty r) with
   | (_, _) -> fail_incompatible_for l r "division"
 ;;
 
-let tc_equals l r = match (get_ty l, get_ty r) with
+let tc_equality l r = match (get_ty l, get_ty r) with
   | IntT,    IntT       
   | FloatT,  FloatT   
   | BoolT,   BoolT     
@@ -48,7 +47,7 @@ let tc_equals l r = match (get_ty l, get_ty r) with
 ;;
 
 (* Used to typecheck all comparisons other than `Equals`
-   Fails when comparing two ListT's (unlike tc_equals) *)
+   Fails when comparing two ListT's (unlike tc_equality) *)
 let tc_inequality_comparison l r = match (get_ty l, get_ty r) with
   | IntT,    IntT  
   | FloatT,  FloatT
@@ -59,13 +58,13 @@ let tc_inequality_comparison l r = match (get_ty l, get_ty r) with
 ;;
 
 
-let tc_binop binop (l : expr_ty) (r : expr_ty) : ty =
+let tc_binop binop l r =
   begin match binop with
   | Add          -> tc_addition      
   | Sub          -> tc_subtraction   
   | Mul          -> tc_multiplication
   | Div          -> tc_division      
-  | Equals       -> tc_equals
+  | Equals       -> tc_equality
   | GreaterThan  -> tc_inequality_comparison 
   | LessThan     -> tc_inequality_comparison 
   | GreaterEqual -> tc_inequality_comparison 
