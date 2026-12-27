@@ -26,7 +26,7 @@ let rec synth (ctx : ty env) = function
       | FuncT (a, b) -> 
           check ctx arg a;
           b
-      | t -> failwith (string_of_expr f ^ " is applied to an argument
+      | t -> failwith (string_of_expr f ^ " is applied to an argument\
                        , but it is not a function: its type is " ^ string_of_ty t)
       end
   | Func (_, _) as e ->
@@ -56,13 +56,13 @@ let rec synth (ctx : ty env) = function
       begin match synth ctx xs with
       | ListT t -> t
       | other -> failwith ("`first` is applied to " ^ string_of_expr xs ^
-                           " but it has type " ^ string_of_ty other)
+                           ", but it has type " ^ string_of_ty other)
       end
   | Rest xs -> 
       begin match synth ctx xs with
       | ListT t -> ListT t
       | other -> failwith ("`rest` is applied to " ^ string_of_expr xs ^
-                       " but it has type " ^ string_of_ty other)
+                       ", but it has type " ^ string_of_ty other)
       end
   | e -> failwith ("TODO: expr = " ^ string_of_expr e)
 
@@ -75,7 +75,7 @@ and check (ctx : ty env) (e : expr) (a : ty) = match e, a with
       let ctx = define x a1 ctx in
       check ctx body b1;
   | Func (_, _), _ ->
-      failwith (string_of_expr e ^ " is a function,
+      failwith (string_of_expr e ^ " is a function,\
                 but type " ^ string_of_ty a ^ " is expected" )
   | IfElse (e_cond, e_then, e_else), _ ->
       check ctx e_cond BoolT;
@@ -89,13 +89,13 @@ and check (ctx : ty env) (e : expr) (a : ty) = match e, a with
           check ctx (ListExpr tl) a;
       end
   | ListExpr _, _ ->
-      failwith (string_of_expr e ^ " is a list,
+      failwith (string_of_expr e ^ " is a list,\
                 but type " ^ string_of_ty a ^ " is expected" )
   | Cons (hd_e, tl_e), (ListT a1) ->
       check ctx hd_e a1;
       check ctx tl_e a;
   | Cons _, _ ->
-      failwith (string_of_expr e ^ " is a list,
+      failwith (string_of_expr e ^ " is a list,\
                 but type " ^ string_of_ty a ^ " is expected" )
   | _ (* switch<== *) -> 
       let b = synth ctx e in
