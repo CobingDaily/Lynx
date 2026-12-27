@@ -72,33 +72,12 @@ let tc_binop binop l r =
   end l r
 ;;
 
-(* let tc_unop op expr_type = *)
-(*   match op with *)
-(*   | UnaryMinus ->  *)
-(*       begin match expr_type with *)
-(*       | IntT -> IntT *)
-(*       | FloatT -> FloatT *)
-(*       | _ -> fail_tc "negated unexpected type" *)
-(*       end *)
-(* ;; *)
-
-(* let tc_list_expr = function *)
-(*   | [] -> ListT (None) *)
-(*   | (hd :: _) as type_list -> *)
-(*     let items_same_type = List.for_all (fun ty -> ty = hd) type_list in *)
-(*     if items_same_type then ListT (Some hd) *)
-(*     else fail_tc "list items must be of same type" *)
-(* ;; *)
-
-(* let tc_cons first_type rest_type = *)
-(*   begin match rest_type with *)
-(*     | ListT (None) -> ListT (Some first_type) *)
-(*     | ListT (Some ty) -> *)
-(*         if first_type = ty then ListT (Some ty) *)
-(*         else fail_tc "in cons (::) left operand must match the type of list items" *)
-(*     | _ -> fail_tc "in cons (::) right operand must be a list" *)
-(*   end *)
-(* ;; *)
+let tc_unop op et =
+  match (op, get_ty et) with
+  | UnaryMinus, IntT -> IntT
+  | UnaryMinus, FloatT -> FloatT
+  | (UnaryMinus, _) -> failwith ("expression " ^ pp_expr_ty et ^ " cannot be negated")
+;;
 
 
 (** The mutually recursive functions of bidirectional typing
@@ -125,6 +104,9 @@ let rec synth (ctx : ty env) = function
       let l_ty = synth ctx l in
       let r_ty = synth ctx r in
       tc_binop op (l, l_ty) (r, r_ty)
+  | UnOp (op, e) ->
+      let t = synth ctx e in
+      tc_unop op (e, t)
   | Apply (f, arg) ->
       begin match synth ctx f with
       | FuncT (a, b) -> 
