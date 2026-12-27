@@ -1,6 +1,107 @@
 open Ast
 open Types
 
+type expr_ty = expr * ty
+let get_e ((e, _) : expr_ty) = e
+let get_ty ((_, t) : expr_ty) = t
+let pp_et (e, t) = Printf.sprintf "(%s : %s)" (string_of_expr e) (string_of_ty t)
+
+let fail_incompatible_for l r s =
+  failwith (pp_et l ^ " and " ^ pp_et r ^ " are incompatible for " ^ s)
+;;
+
+let tc_addition l r = match (get_ty l, get_ty r) with
+  | (IntT, IntT) -> IntT
+  | (FloatT, FloatT) -> FloatT
+  | (StringT, StringT) -> StringT
+  | (_, _) -> fail_incompatible_for l r "addition"
+;;
+
+let tc_subtraction l r = match (get_ty l, get_ty r) with
+  | (IntT, IntT) -> IntT
+  | (FloatT, FloatT) -> FloatT
+  | (_, _) -> fail_incompatible_for l r "subtraction"
+;;
+
+let tc_multiplication l r = match (get_ty l, get_ty r) with
+  | (IntT, IntT) -> IntT
+  | (FloatT, FloatT) -> FloatT
+  | (CharT, IntT) | (IntT, CharT) -> StringT
+  | (StringT, IntT) | (IntT, StringT) -> StringT
+  | (_, _) -> fail_incompatible_for l r "multiplication"
+;;
+
+let tc_division l r = match (get_ty l, get_ty r) with
+  | (IntT, IntT) -> IntT
+  | (FloatT, FloatT) -> FloatT
+  | (_, _) -> fail_incompatible_for l r "division"
+;;
+
+let tc_equals l r = match (get_ty l, get_ty r) with
+  | IntT,    IntT       
+  | FloatT,  FloatT   
+  | BoolT,   BoolT     
+  | CharT,   CharT     
+  | StringT, StringT 
+  | ListT _, ListT _ -> BoolT
+  | (_, _) -> fail_incompatible_for l r "equality comparison"
+;;
+
+(* Used to typecheck all comparisons other than `Equals`
+   Fails when comparing two ListT's (unlike tc_equals) *)
+let tc_inequality_comparison l r = match (get_ty l, get_ty r) with
+  | IntT,    IntT  
+  | FloatT,  FloatT
+  | BoolT,   BoolT 
+  | CharT,   CharT 
+  | StringT, StringT -> BoolT
+  | (_, _) -> fail_incompatible_for l r "inequality comparison"
+;;
+
+
+let tc_binop binop (l : expr_ty) (r : expr_ty) : ty =
+  begin match binop with
+  | Add          -> tc_addition      
+  | Sub          -> tc_subtraction   
+  | Mul          -> tc_multiplication
+  | Div          -> tc_division      
+  | Equals       -> tc_equals
+  | GreaterThan  -> tc_inequality_comparison 
+  | LessThan     -> tc_inequality_comparison 
+  | GreaterEqual -> tc_inequality_comparison 
+  | LessEqual    -> tc_inequality_comparison 
+  end l r
+;;
+
+(* let tc_unop op expr_type = *)
+(*   match op with *)
+(*   | UnaryMinus ->  *)
+(*       begin match expr_type with *)
+(*       | IntT -> IntT *)
+(*       | FloatT -> FloatT *)
+(*       | _ -> fail_tc "negated unexpected type" *)
+(*       end *)
+(* ;; *)
+
+(* let tc_list_expr = function *)
+(*   | [] -> ListT (None) *)
+(*   | (hd :: _) as type_list -> *)
+(*     let items_same_type = List.for_all (fun ty -> ty = hd) type_list in *)
+(*     if items_same_type then ListT (Some hd) *)
+(*     else fail_tc "list items must be of same type" *)
+(* ;; *)
+
+(* let tc_cons first_type rest_type = *)
+(*   begin match rest_type with *)
+(*     | ListT (None) -> ListT (Some first_type) *)
+(*     | ListT (Some ty) -> *)
+(*         if first_type = ty then ListT (Some ty) *)
+(*         else fail_tc "in cons (::) left operand must match the type of list items" *)
+(*     | _ -> fail_tc "in cons (::) right operand must be a list" *)
+(*   end *)
+(* ;; *)
+
+
 (** The mutually recursive functions of bidirectional typing
     val synth : ty env -> expr -> ty
     val check : ty env -> expr -> ty -> unit
@@ -21,6 +122,10 @@ let rec synth (ctx : ty env) = function
   | StringLit _ -> StringT
   | Var x -> lookup x ctx
               ~if_none:(fun () -> failwith ("unbound variable " ^ x))
+  | BinOp (op, l, r) -> 
+      let l_ty = synth ctx l in
+      let r_ty = synth ctx r in
+      tc_binop op (l, l_ty) (r, r_ty)
   | Apply (f, arg) ->
       begin match synth ctx f with
       | FuncT (a, b) -> 
