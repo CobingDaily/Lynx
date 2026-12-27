@@ -19,14 +19,14 @@ type binop =
 ;;
 
 (* Written (syntactic) type, different from Types.ty *)
-type ty =
+type wty =
   | NameWT of string
-  | ListWT of ty
-  | FuncWT of ty * ty
+  | ListWT of wty
+  | FuncWT of wty * wty
 ;;
 
 type expr =
-  | Anno of expr * ty
+  | Anno of expr * wty
   | IntLit of int
   | FloatLit of float
   | BoolLit of bool
@@ -89,18 +89,7 @@ let lookup name env ~if_none =
     | None -> if_none ()
 ;;
 
-let rec string_of_value_list l =
-        let f acc item =
-          let sep = match acc with
-            | "" -> ""
-            | _  -> ", "
-          in
-          acc ^ sep ^ (string_of_value item)
-        in
-        let s = List.fold_left f "" l in
-        "[" ^ s ^ "]"
-
-and string_of_value = function
+let rec string_of_value = function
     | Int n -> Printf.sprintf "%i" n
     | Float n -> Printf.sprintf "%f" n
     | Bool b -> if b then "true" else "false"
@@ -109,25 +98,25 @@ and string_of_value = function
     | Closure (param_name, body, _) ->
             let s = string_of_expr body in
             Printf.sprintf "%s -> %s" param_name s
-    | List l -> string_of_value_list l
+    | List l -> "[" ^ String.concat ", " (List.map string_of_value l) ^ "]"
 
-and string_of_ty = function
+and string_of_wty = function
   | NameWT s -> s
   | ListWT t -> 
       "List " ^
       begin match t with
-      | NameWT _ -> string_of_ty t
-      | _ -> "(" ^ string_of_ty t ^ ")"
+      | NameWT _ -> string_of_wty t
+      | _ -> "(" ^ string_of_wty t ^ ")"
       end
   | FuncWT (dom, cod) ->
       begin match dom with
-      | FuncWT _ -> "(" ^ string_of_ty dom ^ ")"
-      | _ -> string_of_ty dom
-      end ^ " -> " ^ string_of_ty cod
+      | FuncWT _ -> "(" ^ string_of_wty dom ^ ")"
+      | _ -> string_of_wty dom
+      end ^ " -> " ^ string_of_wty cod
 
 
 and string_of_expr = function
-    | Anno (e, t) -> Printf.sprintf "(%s : %s)" (string_of_expr e) (string_of_ty t)
+    | Anno (e, t) -> Printf.sprintf "(%s : %s)" (string_of_expr e) (string_of_wty t)
     | IntLit n -> string_of_int n
     | FloatLit x -> string_of_float x
     | BoolLit false -> "false"
@@ -135,12 +124,7 @@ and string_of_expr = function
     | CharLit c -> Printf.sprintf "%C" c
     | StringLit s -> Printf.sprintf "%S" s
     | Var name -> name
-    | ListExpr le ->
-        begin match le with
-        | [] -> ""
-        | hd :: tl -> (string_of_expr hd) ^ ", " ^ (string_of_expr (ListExpr tl))
-        end
-
+    | ListExpr le -> "[" ^ String.concat ", " (List.map string_of_expr le) ^ "]"
     | UnOp (op, expr) ->
             let s = string_of_expr expr in
             (match op with

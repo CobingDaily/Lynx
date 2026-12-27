@@ -141,10 +141,10 @@ and eval env = function
       end
 ;;
 
-let interpret expr =
-  let open Typechecker in
-  let _ = run_tc (fresh_env : type' env) expr in
+let interpret expr ~show_type =
+  let ty = Infer.typecheck expr in
   let value = eval (fresh_env : value env) expr in
-  string_of_value value
+  if show_type then
+    string_of_value value ^ " : " ^ Types.string_of_ty ty
+  else string_of_value value
 ;;
-

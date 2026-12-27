@@ -8,6 +8,16 @@ type ty =
   | FuncT of ty * ty
 ;;
 
+let rec (ty_of_wty: Ast.wty -> ty) = function
+  | NameWT "Int" -> IntT
+  | NameWT "Float" -> FloatT
+  | NameWT "Bool" -> BoolT
+  | NameWT "Char" -> CharT
+  | NameWT "String" -> StringT
+  | NameWT other-> failwith @@ "annotation " ^ other ^ " is not a valid Lynx type"
+  | ListWT inner -> ListT (ty_of_wty inner)
+  | FuncWT (dom, cod) -> FuncT (ty_of_wty dom, ty_of_wty cod)
+
 let rec string_of_ty = function
   | IntT -> "Int"
   | FloatT -> "Float"
