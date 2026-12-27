@@ -29,6 +29,8 @@ let rec synth (ctx : ty env) = function
       | t -> failwith (string_of_expr f ^ " is applied to an argument
                        , but it is not a function: its type is " ^ string_of_ty t)
       end
+  | Func (_, _) as e ->
+      failwith ("cannot synthesize the type of " ^ string_of_expr e ^ ", annotate it")
   | Let (name, value, body) ->
       let t = synth ctx value in
       let ctx = define name t ctx in
@@ -62,7 +64,7 @@ let rec synth (ctx : ty env) = function
       | other -> failwith ("`rest` is applied to " ^ string_of_expr xs ^
                        " but it has type " ^ string_of_ty other)
       end
-  | e -> failwith ("TODO: expr =" ^ string_of_expr e)
+  | e -> failwith ("TODO: expr = " ^ string_of_expr e)
 
 and check (ctx : ty env) (e : expr) (a : ty) = match e, a with
   | Let (name, value, body), _ ->
