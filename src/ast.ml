@@ -56,16 +56,6 @@ type value =
   | Closure of string * expr * value env ref (* param, body, mutable env *)
 ;; 
 
-type type' =
-  | IntT
-  | FloatT
-  | BoolT
-  | CharT
-  | StringT
-  | ClosureT
-  | ListT of type' option
-;;
-
 let fresh_env : 'a env = [StringMap.empty]
 
 let define name value (env : 'a env) : 'a env =

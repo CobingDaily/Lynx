@@ -54,16 +54,6 @@ type value =
   | Closure of string * expr * value env ref (* param, body, mutable env *)
 ;; 
 
-type type' =
-  | IntT
-  | FloatT
-  | BoolT
-  | CharT
-  | StringT
-  | ClosureT
-  | ListT of type' option
-;;
-
 val string_of_expr : expr -> string
 val string_of_value : value -> string
 
